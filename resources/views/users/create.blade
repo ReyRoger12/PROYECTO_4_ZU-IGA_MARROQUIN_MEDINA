@@ -1,0 +1,26 @@
+
+@extends('layouts.app')
+
+@section('content')
+
+    <h1>Crear usuario</h1>
+
+    {{-- Formulario para registrar un nuevo usuario --}}
+    <form
+        method="POST"
+        action="{{ route('usuarios.store') }}"
+    >
+
+        @csrf
+
+        {{-- Campos del formulario de usuario --}}
+        @include('users.form')
+
+        {{-- Botón para guardar --}}
+        <button type="submit">
+            Guardar
+        </button>
+
+    </form>
+
+@endsection

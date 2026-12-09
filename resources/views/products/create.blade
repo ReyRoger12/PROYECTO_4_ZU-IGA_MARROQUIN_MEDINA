@@ -1,0 +1,27 @@
+
+@extends('layouts.app')
+
+@section('content')
+
+    <h1>Nuevo producto</h1>
+
+    {{-- Formulario para registrar un producto --}}
+    <form
+        method="POST"
+        enctype="multipart/form-data"
+        action="{{ route('products.store') }}"
+    >
+
+        @csrf
+
+        {{-- Campos del formulario --}}
+        @include('products.form')
+
+        {{-- Botón para guardar --}}
+        <button type="submit">
+            Guardar producto
+        </button>
+
+    </form>
+
+@endsection

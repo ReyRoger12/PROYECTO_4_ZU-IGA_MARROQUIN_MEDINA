@@ -1,0 +1,1 @@
+<h2>Tu código de acceso</h2><p>Usa este código para completar el inicio de sesión:</p><h1 style="letter-spacing:8px">{{ $code }}</h1><p>Vence en cinco minutos. Si no solicitaste el acceso, ignora este mensaje.</p>

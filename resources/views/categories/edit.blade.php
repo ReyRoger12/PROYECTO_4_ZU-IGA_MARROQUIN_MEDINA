@@ -1,0 +1,1 @@
+@extends('layouts.app') @section('content')<h1>Editar categoría</h1><form method="post" action="{{ route('categorias.update',$category) }}">@csrf @method('PUT') @include('categories.form')<button>Actualizar</button></form>@endsection

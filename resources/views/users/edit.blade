@@ -1,0 +1,29 @@
+
+@extends('layouts.app')
+
+@section('content')
+
+    <h1>Editar usuario</h1>
+
+    {{-- Formulario para actualizar un usuario --}}
+    <form
+        method="POST"
+        action="{{ route('usuarios.update', $user) }}"
+    >
+
+        @csrf
+
+        {{-- Método PUT para actualizar --}}
+        @method('PUT')
+
+        {{-- Campos del formulario de usuario --}}
+        @include('users.form')
+
+        {{-- Botón para actualizar --}}
+        <button type="submit">
+            Actualizar
+        </button>
+
+    </form>
+
+@endsection
