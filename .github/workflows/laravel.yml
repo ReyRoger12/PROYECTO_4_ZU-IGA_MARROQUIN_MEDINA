@@ -1,4 +1,4 @@
-name: Laravel CI
+name: Laravel CI/CD
 
 on:
   push:
@@ -17,6 +17,7 @@ jobs:
     name: Pruebas Laravel
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+
     steps:
       - name: Clonar repositorio
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -36,39 +37,43 @@ jobs:
 
       - name: Preparar entorno y SQLite
         run: |
-         if [ -f .env.testing.example ]; then
-          cp .env.testing.example .env.testing
-         elif [ -f .env.example ]; then
-         cp .env.example .env.testing
-         else
-         touch .env.testing
-         fi
-         php -r "
-          \$env = file_get_contents('.env.testing');
-          \$overrides = [
-          'APP_ENV=testing',
-          'APP_KEY=',
-          'APP_DEBUG=true',
-          'APP_URL=http://localhost',
-          'LOG_CHANNEL=stderr',
-          'DB_CONNECTION=sqlite',
-          'DB_DATABASE=database/testing.sqlite',
-          'CACHE_STORE=array',
-          'SESSION_DRIVER=array',
-          'QUEUE_CONNECTION=sync',
-          'MAIL_MAILER=array',
+          if [ -f .env.testing.example ]; then
+            cp .env.testing.example .env.testing
+          elif [ -f .env.example ]; then
+            cp .env.example .env.testing
+          else
+            touch .env.testing
+          fi
 
-         ];
-         foreach (\$overrides as \$line) {
-          \$key = explode('=', \$line)[0];
-          if (preg_match('/^' . \$key . '=.*/m', \$env)) {
-            \$env = preg_replace('/^' . \$key . '=.*/m', \$line, \$env);
-          } else {
-            \$env .= PHP_EOL . \$line;
-          }
-         }
-         file_put_contents('.env.testing', \$env);
-         "  mkdir -p database  touch database/testing.sqlitephp artisan key:generate --env=testing --no-interaction
+          php -r "
+            \$env = file_get_contents('.env.testing');
+            \$overrides = [
+              'APP_ENV=testing',
+              'APP_KEY=',
+              'APP_DEBUG=true',
+              'APP_URL=http://localhost',
+              'LOG_CHANNEL=stderr',
+              'DB_CONNECTION=sqlite',
+              'DB_DATABASE=database/testing.sqlite',
+              'CACHE_STORE=array',
+              'SESSION_DRIVER=array',
+              'QUEUE_CONNECTION=sync',
+              'MAIL_MAILER=array',
+            ];
+            foreach (\$overrides as \$line) {
+              \$key = explode('=', \$line)[0];
+              if (preg_match('/^' . \$key . '=.*/m', \$env)) {
+                \$env = preg_replace('/^' . \$key . '=.*/m', \$line, \$env);
+              } else {
+                \$env .= PHP_EOL . \$line;
+              }
+            }
+            file_put_contents('.env.testing', \$env);
+          "
+
+          mkdir -p database
+          touch database/testing.sqlite
+          php artisan key:generate --env=testing --no-interaction
 
       - name: Ejecutar migraciones y seeders
         run: php artisan migrate --seed --env=testing --force --no-interaction
@@ -84,3 +89,30 @@ jobs:
           path: resultados.xml
           if-no-files-found: ignore
           retention-days: 14
+
+  deploy:
+    name: Despliegue a Laravel Cloud
+    needs: laravel
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+
+    steps:
+      - name: Solicitar despliegue en producción
+        env:
+          DEPLOY_HOOK: ${{ secrets.LARAVEL_CLOUD_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$DEPLOY_HOOK" ]; then
+            echo "Error: no se ha configurado el secreto de despliegue."
+            exit 1
+          fi
+
+          echo "Pruebas completadas correctamente."
+          echo "Solicitando despliegue a Laravel Cloud..."
+
+          curl --fail --silent --show-error \
+            --max-time 60 \
+            --output /dev/null \
+            --request POST "$DEPLOY_HOOK"
+
+          echo "Solicitud de despliegue enviada correctamente."
