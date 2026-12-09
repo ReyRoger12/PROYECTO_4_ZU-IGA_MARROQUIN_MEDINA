@@ -7,6 +7,8 @@ use App\Http\Controllers\SaleController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
+Route::view('/', 'home')->name('home');
+
 Route::middleware('guest')->group(function (): void {
     Route::get('/acceso', [LoginController::class, 'create'])->name('login');
     Route::post('/acceso', [LoginController::class, 'store'])->middleware('throttle:login')->block()->name('login.store');
@@ -15,7 +17,7 @@ Route::middleware('guest')->group(function (): void {
 });
 
 Route::middleware(['auth', 'auth.session'])->group(function (): void {
-    Route::view('/', 'dashboard')->name('dashboard');
+    Route::view('/dashboard', 'dashboard')->name('dashboard');
 
     Route::middleware('can:manage-users')->group(function (): void {
         Route::resource('usuarios', UserController::class)->parameters(['usuarios' => 'user'])
@@ -32,3 +34,4 @@ Route::middleware(['auth', 'auth.session'])->group(function (): void {
 
     Route::post('/salir', [LoginController::class, 'destroy'])->block()->name('logout');
 });
+
