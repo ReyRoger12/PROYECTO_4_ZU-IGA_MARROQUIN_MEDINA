@@ -1,0 +1,12 @@
+Validación local del contenedor y PostgreSQL 16
+Imagen construida con Docker
+railway.json válido según el esquema oficial
+PHP del contenedor: 8.3.37
+Migraciones registradas: 7
+Usuarios sembrados en producción: 0
+GET /: HTTP 200
+GET /acceso: HTTP 200
+GET /dashboard: HTTP 302
+GET /up: HTTP 200
+Formulario HTTPS y cookie segura verificados
+Transporte de Resend inicializado
