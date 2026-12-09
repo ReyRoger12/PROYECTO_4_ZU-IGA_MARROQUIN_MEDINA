@@ -1,0 +1,22 @@
+<?php
+
+namespace Tests\Feature;
+
+use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class DatabaseSeederTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_test_seeder_can_run_again_without_duplicating_catalog_data(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $this->seed(DatabaseSeeder::class);
+
+        $this->assertDatabaseHas('categories', ['name' => 'Papelería de prueba']);
+        $this->assertDatabaseCount('categories', 1);
+        $this->assertDatabaseCount('users', 0);
+    }
+}
