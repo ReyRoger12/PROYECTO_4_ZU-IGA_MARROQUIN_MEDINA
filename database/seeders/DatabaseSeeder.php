@@ -12,5 +12,7 @@ class DatabaseSeeder extends Seeder
         if (app()->environment('testing')) {
             Category::firstOrCreate(['name' => 'Papelería de prueba']);
         }
+
+        $this->call(DemoSeeder::class);
     }
 }

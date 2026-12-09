@@ -28,3 +28,13 @@ Las bitácoras de acceso se guardan en `storage/logs/auth-AAAA-MM-DD.log`. Ejecu
 ```sh
 php artisan test
 ```
+
+## Datos de demostración
+
+Configura `DEMO_SEED_ENABLED=true`, `DEMO_USER_EMAIL` y `DEMO_USER_PASSWORD` en el entorno. En Laravel Cloud, agrega esos valores en las variables del entorno y usa este comando en **Deploy commands**.
+
+```sh
+php artisan migrate --seed --force --no-interaction
+```
+
+El seeder crea el perfil `demo-mercado` con rol de gerente, dos participantes, tres categorías, seis productos y dos ventas. Usa un correo con acceso al código de inicio de sesión y una contraseña de al menos 12 caracteres que combine letras y números. Volver a ejecutar el comando conserva el perfil y los datos existentes.
