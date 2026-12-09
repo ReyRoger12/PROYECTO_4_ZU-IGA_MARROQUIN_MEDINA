@@ -1,1 +1,31 @@
-@extends('layouts.app') @section('content')<h1>Categorías</h1>@can('create',App\Models\Category::class)<a class="btn" href="{{ route('categorias.create') }}">Nueva categoría</a>@endcan<table><tr><th>Nombre</th><th>Propietario</th><th>Productos</th><th></th></tr>@foreach($categories as $category)<tr><td>{{ $category->name }}</td><td>{{ $category->owner->name }}</td><td>{{ $category->products_count }}</td><td>@can('update',$category)<a href="{{ route('categorias.edit',$category) }}">Editar</a>@endcan @can('delete',$category)<form method="post" action="{{ route('categorias.destroy',$category) }}">@csrf @method('DELETE')<button class="danger">Eliminar</button></form>@endcan</td></tr>@endforeach</table>{{ $categories->links() }}@endsection
+<x-layout title="Categorías">
+    <section class="panel">
+        <div class="section-heading">
+            <h1>Categorías</h1>
+            <a class="button" href="{{ route('categories.create') }}">Registrar categoría</a>
+        </div>
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Nombre</th>
+                        <th scope="col">Descripción</th>
+                        <th scope="col">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($categories as $category)
+                        <tr>
+                            <th scope="row">{{ $category->name }}</th>
+                            <td>{{ $category->description }}</td>
+                            <td><a href="{{ route('categories.edit', $category) }}" aria-label="Editar {{ $category->name }}">Editar</a></td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="3">Aún no hay categorías registradas.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        {{ $categories->links('components.pagination') }}
+    </section>
+</x-layout>

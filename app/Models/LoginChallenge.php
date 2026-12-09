@@ -2,16 +2,12 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['user_id', 'code_hash', 'credential_fingerprint', 'expires_at'])]
-#[Hidden(['code_hash', 'credential_fingerprint'])]
 class LoginChallenge extends Model
 {
     use HasUuids, MassPrunable;
@@ -23,6 +19,10 @@ class LoginChallenge extends Model
     public const EXPIRATION_MINUTES = 5;
 
     public $timestamps = false;
+
+    protected $fillable = ['user_id', 'code_hash', 'credential_fingerprint', 'expires_at'];
+
+    protected $hidden = ['code_hash', 'credential_fingerprint'];
 
     protected function casts(): array
     {

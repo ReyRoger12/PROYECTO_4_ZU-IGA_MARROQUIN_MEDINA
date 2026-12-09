@@ -1,1 +1,21 @@
-@extends('layouts.app') @section('title','Acceso') @section('content')<h1>Iniciar sesión</h1><p class="muted">Autenticación manual con verificación OTP por correo.</p><form method="post" action="{{ route('login.store') }}">@csrf<label>Usuario o correo electrónico</label><input type="text" name="email" value="{{ old('email') }}" required maxlength="190"><label>Contraseña</label><input type="password" name="password" required minlength="8"><button>Continuar</button></form>@endsection
+<x-layout title="Iniciar sesión">
+    <section class="panel auth-panel">
+        <h1>Iniciar sesión</h1>
+        <form action="{{ route('login.store') }}" method="post" class="form">
+            @csrf
+            <div>
+                <label for="username">Usuario</label>
+                <input id="username" name="username" value="{{ is_string(old('username')) ? old('username') : '' }}" autocomplete="username" maxlength="32"
+                    @error('username') aria-invalid="true" aria-describedby="username-error" @enderror required autofocus>
+                <x-field-error name="username" />
+            </div>
+            <div>
+                <label for="password">Contraseña</label>
+                <input id="password" name="password" type="password" autocomplete="current-password"
+                    @error('password') aria-invalid="true" aria-describedby="password-error" @enderror required>
+                <x-field-error name="password" />
+            </div>
+            <button type="submit">Continuar</button>
+        </form>
+    </section>
+</x-layout>

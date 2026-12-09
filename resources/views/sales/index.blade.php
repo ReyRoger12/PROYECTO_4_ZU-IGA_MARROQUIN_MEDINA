@@ -1,84 +1,37 @@
-
-@extends('layouts.app')
-
-@section('content')
-
-    <h1>Ventas y tickets</h1>
-
-    {{-- Tabla de ventas registradas --}}
-    <table>
-
-        <thead>
-            <tr>
-                <th>Producto</th>
-                <th>Comprador</th>
-                <th>Vendedor</th>
-                <th>Total</th>
-                <th>Estado</th>
-                <th>Ticket</th>
-                <th>Acciones</th>
-            </tr>
-        </thead>
-
-        <tbody>
-
-            @foreach($sales as $sale)
-
-                <tr>
-
-                    {{-- Información de la venta --}}
-                    <td>{{ $sale->product->name }}</td>
-
-                    <td>{{ $sale->buyer->name }}</td>
-
-                    <td>{{ $sale->seller->name }}</td>
-
-                    <td>
-                        ${{ number_format($sale->total, 2) }}
-                    </td>
-
-                    <td>
-                        {{ ucfirst($sale->status) }}
-                    </td>
-
-                    {{-- Descargar comprobante --}}
-                    <td>
-                        <a href="{{ route('sales.ticket', $sale) }}">
-                            Descargar
-                        </a>
-                    </td>
-
-                    {{-- Validar venta --}}
-                    <td>
-
-                        @can('validate', $sale)
-
-                            <form
-                                method="POST"
-                                action="{{ route('sales.validate', $sale) }}"
-                            >
-
-                                @csrf
-
-                                <button type="submit">
-                                    Validar
-                                </button>
-
-                            </form>
-
-                        @endcan
-
-                    </td>
-
-                </tr>
-
-            @endforeach
-
-        </tbody>
-
-    </table>
-
-    {{-- Paginación de ventas --}}
-    {{ $sales->links() }}
-
-@endsection
+<x-layout title="Ventas">
+    <section class="panel">
+        <div class="section-heading">
+            <h1>Ventas</h1>
+            <a class="button" href="{{ route('sales.create') }}">Registrar venta</a>
+        </div>
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Venta</th>
+                        <th scope="col">Producto</th>
+                        <th scope="col">Comprador</th>
+                        <th scope="col">Vendedor</th>
+                        <th scope="col">Cantidad</th>
+                        <th scope="col">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($sales as $sale)
+                        <tr>
+                            <th scope="row">{{ $sale->id }}</th>
+                            <td>{{ $sale->product->name }}</td>
+                            <td>{{ $sale->buyer->name }}</td>
+                            <td>{{ $sale->seller->name }}</td>
+                            <td>{{ $sale->quantity }}</td>
+                            <td>{{ $sale->formattedTotal() }}</td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="6">Aún no hay ventas registradas.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        {{ $sales->links('components.pagination') }}
+    </section>
+</x-layout>

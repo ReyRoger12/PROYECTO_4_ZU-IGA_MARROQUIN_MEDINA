@@ -1,7 +1,34 @@
 <?php
-use Illuminate\Support\Facades\Route;use App\Http\Controllers\Auth\AuthController;use App\Http\Controllers\{DashboardController,ProductController,CategoryController,SaleController,UserController};
-Route::get('/',fn()=>redirect()->route('products.index'));
-Route::middleware('guest')->group(function(){Route::get('/login',[AuthController::class,'showLogin'])->name('login');Route::post('/login',[AuthController::class,'login'])->name('login.store');Route::get('/verificar-codigo',[AuthController::class,'showOtp'])->name('otp.form');Route::post('/verificar-codigo',[AuthController::class,'verifyOtp'])->name('otp.verify');});
-Route::post('/logout',[AuthController::class,'logout'])->middleware('auth')->name('logout');
-Route::get('/productos',[ProductController::class,'index'])->name('products.index');Route::get('/productos/{product}/comprar',[ProductController::class,'buy'])->middleware('auth')->name('products.buy');Route::get('/productos/crear',[ProductController::class,'create'])->middleware('auth')->name('products.create');Route::post('/productos',[ProductController::class,'store'])->middleware('auth')->name('products.store');Route::get('/productos/{product}/editar',[ProductController::class,'edit'])->middleware('auth')->name('products.edit');Route::put('/productos/{product}',[ProductController::class,'update'])->middleware('auth')->name('products.update');Route::delete('/productos/{product}',[ProductController::class,'destroy'])->middleware('auth')->name('products.destroy');
-Route::middleware('auth')->group(function(){Route::resource('categorias',CategoryController::class)->parameters(['categorias'=>'category'])->except(['show']);Route::get('/ventas',[SaleController::class,'index'])->name('sales.index');Route::post('/ventas',[SaleController::class,'store'])->name('sales.store');Route::post('/ventas/{sale}/validar',[SaleController::class,'validateSale'])->name('sales.validate');Route::get('/ventas/{sale}/ticket',[SaleController::class,'ticket'])->name('sales.ticket');Route::resource('usuarios',UserController::class)->parameters(['usuarios'=>'user'])->except(['show']);Route::get('/dashboard',DashboardController::class)->name('dashboard');});
+
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\LoginController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\SaleController;
+use App\Http\Controllers\UserController;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware('guest')->group(function (): void {
+    Route::get('/acceso', [LoginController::class, 'create'])->name('login');
+    Route::post('/acceso', [LoginController::class, 'store'])->middleware('throttle:login')->block()->name('login.store');
+    Route::get('/verificar', [LoginController::class, 'showVerification'])->name('login.verify');
+    Route::post('/verificar', [LoginController::class, 'verify'])->middleware('throttle:login-code')->block()->name('login.verify.store');
+});
+
+Route::middleware(['auth', 'auth.session'])->group(function (): void {
+    Route::view('/', 'dashboard')->name('dashboard');
+
+    Route::middleware('can:manage-users')->group(function (): void {
+        Route::resource('usuarios', UserController::class)->parameters(['usuarios' => 'user'])
+            ->names('users')->only(['index', 'create', 'store', 'edit', 'update']);
+    });
+
+    Route::middleware('can:operate-store')->group(function (): void {
+        Route::resource('categorias', CategoryController::class)->parameters(['categorias' => 'category'])
+            ->names('categories')->only(['index', 'create', 'store', 'edit', 'update']);
+        Route::resource('productos', ProductController::class)->parameters(['productos' => 'product'])
+            ->names('products')->only(['index', 'create', 'store', 'edit', 'update']);
+        Route::resource('ventas', SaleController::class)->names('sales')->only(['index', 'create', 'store']);
+    });
+
+    Route::post('/salir', [LoginController::class, 'destroy'])->block()->name('logout');
+});

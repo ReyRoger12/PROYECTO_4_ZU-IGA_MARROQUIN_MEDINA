@@ -2,13 +2,13 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['product_id', 'buyer_id', 'seller_id', 'recorded_by', 'quantity', 'unit_price_cents'])]
 class Sale extends Model
 {
+    protected $fillable = ['product_id', 'buyer_id', 'seller_id', 'recorded_by', 'quantity', 'unit_price_cents'];
+
     public function buyer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'buyer_id');
