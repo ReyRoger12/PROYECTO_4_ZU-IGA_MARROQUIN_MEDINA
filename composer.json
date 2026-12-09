@@ -2,7 +2,12 @@
   "name": "equipo/mercado-seguro",
   "type": "project",
   "description": "Marketplace Laravel con autenticación manual 2FA, policies, bitácoras y dashboard Eloquent",
-  "require": {"php": "^8.2", "laravel/framework": "^12.0", "laravel/tinker": "^2.10"},
+  "require": {
+    "php": "^8.2",
+    "laravel/framework": "^12.0",
+    "laravel/tinker": "^2.10",
+    "resend/resend-php": "^1.0"
+  },
   "require-dev": {
     "fakerphp/faker": "^1.23",
     "mockery/mockery": "^1.6",
