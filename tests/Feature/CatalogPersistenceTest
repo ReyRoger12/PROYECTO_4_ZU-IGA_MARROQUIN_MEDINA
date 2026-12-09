@@ -1,0 +1,40 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\Role;
+use App\Models\Category;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class CatalogPersistenceTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_a_manager_can_store_a_product(): void
+    {
+        $manager = User::factory()->create(['role' => Role::Manager]);
+        $category = Category::create(['name' => 'Accesorios']);
+
+        $this->actingAs($manager)
+            ->post(route('products.store'), [
+                'category_id' => $category->id,
+                'sku' => 'TEC-001',
+                'name' => 'Teclado',
+                'price' => '500.00',
+                'stock' => 10,
+                'is_active' => true,
+            ])
+            ->assertRedirectToRoute('products.index')
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('products', [
+            'category_id' => $category->id,
+            'sku' => 'TEC-001',
+            'name' => 'Teclado',
+            'price_cents' => 50000,
+            'stock' => 10,
+        ]);
+    }
+}
