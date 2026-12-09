@@ -1,0 +1,56 @@
+name: Laravel CI
+
+on:
+  push:
+    branches:
+      - main
+      - 'feature/**'
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  laravel:
+    name: Pruebas Laravel
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Clonar repositorio
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Instalar PHP
+        uses: shivammathur/setup-php@d52fc211a0436f8839a587b3b5b8efddab4744ea # v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_sqlite, sqlite3
+          tools: composer:v2
+          coverage: none
+
+      - name: Instalar dependencias
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Preparar entorno y SQLite
+        run: |
+          cp .env.testing.example .env.testing
+          touch database/testing.sqlite
+          php artisan key:generate --env=testing --no-interaction
+
+      - name: Ejecutar migraciones y seeders
+        run: php artisan migrate --seed --env=testing --force --no-interaction
+
+      - name: Ejecutar pruebas
+        run: php artisan test --do-not-cache-result --log-junit resultados.xml
+
+      - name: Guardar resultados de PHPUnit
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: resultados-phpunit
+          path: resultados.xml
+          if-no-files-found: ignore
+          retention-days: 14
