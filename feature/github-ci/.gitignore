@@ -1,0 +1,16 @@
+/vendor
+/node_modules
+/.env
+/public/storage
+/storage/*.key
+/storage/framework/cache/data/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+/storage/logs/*.log
+.DS_Store
+/.phpunit.result.cache
+/.phpunit.cache/
+/.env.*
+!/.env.example
+!/.env.testing.example
+/resultados.xml
