@@ -46,7 +46,6 @@ jobs:
          php -r "
           \$env = file_get_contents('.env.testing');
           \$overrides = [
-          'APP_NAME="Mercado Seguro"',
           'APP_ENV=testing',
           'APP_KEY=',
           'APP_DEBUG=true',
